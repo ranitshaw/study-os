@@ -1,3 +1,4 @@
+import { requireOwner } from '../../lib/auth-server';
 import { NextResponse } from 'next/server';
 const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.1-flash-lite'];
 const instructions: Record<string,string> = {
@@ -10,13 +11,15 @@ const instructions: Record<string,string> = {
 };
 type Part = {text?:string; thought?:boolean; inlineData?:{mimeType:string;data:string};inline_data?:{mime_type:string;data:string}};
 export async function POST(request: Request) {
+ const denied = await requireOwner(); if (denied) return denied;
+
  try {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return NextResponse.json({error:'Set GEMINI_API_KEY in .env.local.'},{status:503});
   const body = await request.json();
   const {kind,prompt,pdf} = body;
   if (typeof kind !== 'string' || !Object.hasOwn(instructions,kind) || typeof prompt !== 'string' || !prompt.trim() || prompt.length > 16000) return NextResponse.json({error:'Invalid request. Use 1–16000 characters.'},{status:400});
-  if (kind === 'pdf' && (typeof pdf !== 'string' || pdf.length > 11184812 || !pdf.startsWith('JVBERi0') || !/^[A-Za-z0-9+/=]+$/.test(pdf))) return NextResponse.json({error:'Select a valid PDF up to 8 MB.'},{status:400});
+  if (kind === 'pdf' && (typeof pdf !== 'string' || pdf.length > 3914684 || !pdf.startsWith('JVBERi0') || !/^[A-Za-z0-9+/=]+$/.test(pdf))) return NextResponse.json({error:'Select a valid PDF up to 2.8 MB.'},{status:400});
   const imageModels = [
   process.env.GEMINI_IMAGE_MODEL?.trim(),
   'gemini-2.5-flash-image',

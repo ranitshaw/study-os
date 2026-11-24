@@ -17,6 +17,8 @@ export function saveFile(name: string, content: string, type = 'application/json
   const url = URL.createObjectURL(new Blob([content], {type})); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export async function requestJSON<T>(url: string, body: unknown): Promise<T> {
-  const response = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const payload=JSON.stringify(body);
+  if(new TextEncoder().encode(payload).length>4_000_000)throw new Error('Upload too large for cloud hosting. Use a shorter audio clip, fewer images, or a smaller PDF.');
+  const response = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:payload});
   const data = await response.json(); if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`); return data as T;
 }

@@ -1,0 +1,17 @@
+# Study OS 3.0 — private mobile workspace
+
+This patch is based on the uploaded 2.2 source. It does not contain credentials or change the dependency lockfile. Back up your source and export Settings > Backup before applying. Extract into your existing study-os folder, not directly into VS Code as a binary file.
+
+## Setup before publishing
+1. Supabase Authentication > Users > Add user / Create user. Create your private email/password account, confirm it if the dashboard offers auto-confirm, and copy the user UUID. Disable public signups and anonymous sign-ins in Authentication settings; keep email/password login enabled. Do not share credentials.
+2. Keep the study_data table and RLS policies from the earlier SQL setup. Verify that RLS is enabled and anonymous access is denied. No additional database schema is required.
+3. In existing .env.local retain GEMINI_API_KEY, NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Add STUDY_OS_OWNER_ID=<your user UUID>. Never use a service-role key in this application. Rotate any previously exposed Gemini key.
+4. npm install (only if dependencies are missing), then npm run dev. Open localhost:3000, sign in, and verify the cloud bar. Existing browser records are uploaded on first successful login if the cloud row does not yet exist; use the same browser and origin. Verify saved notes and mastery. Sign out and confirm AI routes reject requests without the owner session. Run npm run build before publishing.
+5. Make sure .env.local is ignored and not tracked; inspect staged files for secrets. Commit and push to the existing private repository. On Vercel, import study-os with Next.js preset, root ./, and set the same four environment variables in project settings. Do not upload secret files. Set the production branch to master if necessary. Deploy after local verification.
+6. Open the deployed HTTPS URL in Android Chrome. Sign in to the same owner account. Use Chrome menu > Install app or Add to Home screen (wording varies). Test camera and microphone with your own voice and board material before class. Obtain permission from teacher and relevant participants before recording or sending media to Gemini; do not capture other people's private information.
+
+## Sync behavior
+The app loads newer cloud data at login, checks every 15 seconds while open, and uploads changed study records when the remote version has not also changed. Use Sync now before switching devices. Remote changes while studying are flagged; Sync now reloads the workspace. If both copies diverge, export a backup and explicitly select a version. This is whole-snapshot conflict resolution, not collaborative real-time merging. Notes, subjects, tasks, flashcards, mastery, schedules, chat, lecture summaries, activity and theme sync. Navigation, active decks, running focus timers and unfinished quiz attempts are device-local. Raw lecture audio/photos are not synced. Cached local records remain on the device after sign-out; use a personal browser. No full offline PWA support. Snapshot size limit 3 MiB. Classroom capture is 60 seconds per clip, PDFs 2.8 MiB, requests capped at 4 MB to fit default Vercel limits. Use shorter clips or fewer photos if needed.
+
+## Validation
+24 TypeScript source files passed transpile syntax checks; seven sync-decision tests passed. Full type checking, Next.js build, live Supabase auth and Vercel deployment have not been verified here. Test locally before deploying; if errors appear, retain the 2.2 backup and report the exact error without credentials.

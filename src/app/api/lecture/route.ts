@@ -1,6 +1,9 @@
+import { requireOwner } from '../../lib/auth-server';
 import { NextResponse } from 'next/server';
 export const runtime = 'nodejs';
 export async function POST(req: Request) {
+ const denied = await requireOwner(); if (denied) return denied;
+
   const key = process.env.GEMINI_API_KEY;
   if (!key) return NextResponse.json({error:'Set GEMINI_API_KEY in .env.local.'},{status:503});
   try {
