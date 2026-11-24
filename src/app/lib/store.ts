@@ -4,8 +4,8 @@ export function read<T>(key: string, fallback: T): T {
 export function write(key: string, value: unknown) { localStorage.setItem(key, JSON.stringify(value)); }
 export function keys(prefix: string) { return Object.keys(localStorage).filter(k => k.startsWith(prefix)); }
 export type Activity = { time: number; kind: string; xp: number; minutes?: number; score?: number; subject?: string };
-export function logActivity(kind: string, xp: number, extra: Partial<Activity> = {}) {
-  try { write('study-os-activity', [...read<Activity[]>('study-os-activity', []), {time: Date.now(), kind, xp, ...extra}].slice(-5000)); } catch { /* activity must not block studying */ }
+export function logActivity(kind: string, _xp: number, extra: Partial<Activity> = {}) {
+  try { write('study-os-activity', [...read<Activity[]>('study-os-activity', []), {time: Date.now(), kind, ...extra, xp: 0}].slice(-5000)); } catch { /* activity must not block studying */ }
 }
 export type Note = { id: string; title: string; content: string; subject?: string };
 export type Task = { name: string; done: boolean; due?: string; priority?: string; subject?: string };
