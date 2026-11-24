@@ -13,14 +13,10 @@ export async function verifyAccount() {
     return {supabase,user} as const;
   } catch {return {error:NextResponse.json({error:'Could not verify your account.'},{status:503})} as const;}
 }
+// Require a verified session, without imposing an application-level daily quota.
 export async function requireAIUser(){
   const account=await verifyAccount();
   if('error' in account && account.error) return account.error;
-  if(!account.supabase) return NextResponse.json({error:'Authentication unavailable.'},{status:503});
-  try {
-    const {data,error}=await account.supabase.rpc('study_os_consume_ai');
-    if(error) return NextResponse.json({error:'AI usage service unavailable. Contact the administrator.'},{status:503});
-    if(data!==true) return NextResponse.json({error:'Daily Study OS AI request limit reached. Try again tomorrow (UTC). Notes and offline tools still work.'},{status:429});
-    return null;
-  } catch {return NextResponse.json({error:'AI usage service unavailable.'},{status:503});}
+  if(!account.supabase || !account.user) return NextResponse.json({error:'Authentication unavailable.'},{status:503});
+  return null;
 }
