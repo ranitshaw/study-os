@@ -1,0 +1,10 @@
+STUDY OS 2.0.1 — UI repair
+
+1. Stop the local Next.js server with Ctrl+C in VS Code.
+2. Extract this ZIP. Copy its src folder into your existing study-os project, merging folders and replacing matching files. Do not replace the entire project or delete your existing components.
+3. Run the following in the existing project terminal:
+   if (Test-Path .next) { Remove-Item .next -Recurse -Force }
+   npm run dev -- --port 3000
+4. Open http://localhost:3000 in the same browser profile and hard refresh (Ctrl+Shift+R).
+
+This patch changes only layout.tsx, globals.css, components/Workspace.tsx and adds utility-fallback.css. No API key, dependencies or storage migration. Dynamic Tailwind is retained; a precompiled Tailwind utility fallback for the current UI is included. The dashboard is reorganized and the existing workspace pages remain intact. TypeScript syntax and CSS parsing checked. Live Next.js/browser testing on your setup is still required.

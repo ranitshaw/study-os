@@ -1,69 +1,14 @@
-import Image from "next/image";
-
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+'use client';
+import {useEffect,useState} from 'react';
+import LectureAssistant from './components/LectureAssistant';
+import Subjects from './components/Subjects';import FocusRoom from './components/FocusRoom';import AITutor from './components/AITutor';import Flashcards from './components/Flashcards';import Notes from './components/Notes';import GraphLab from './components/GraphLab';import QuizLab from './components/QuizLab';import AIStudio from './components/AIStudio';import {Dashboard,Analytics,Tasks,Knowledge,Settings} from './components/Workspace';
+import {activeDeck,read,write} from './lib/store';
+const groups=[{title:'COMMAND CENTER',items:[['Dashboard','◈'],['My Subjects','▤'],['Tasks','✓'],['Focus Room','◷'],['Analytics','▥']]},{title:'LEARN & REVISE',items:[['AI Tutor','✦'],['Classroom AI','◉'],['My Notes','▧'],['Flashcards','▱'],['Quiz & Exam','◎'],['PDF Assistant','▤'],['Study Planner','◇'],['Coding Coach','⌘']]},{title:'VISUAL LAB',items:[['Graphs','∿'],['Diagrams','⊞'],['Image Studio','✧']]},{title:'SYSTEM',items:[['Knowledge Base','⌕'],['Settings','⚙']]}];
+export default function Home(){const [page,setPage]=useState('Dashboard'),[question,setQuestion]=useState(''),[content,setContent]=useState(''),[theme,setTheme]=useState('Midnight'),[ready,setReady]=useState(false),[mobile,setMobile]=useState(false);useEffect(()=>{const p=read('study-os-page','Dashboard');if(groups.some(g=>g.items.some(i=>i[0]===p)))setPage(p);setContent(localStorage.getItem(activeDeck)||'');setTheme(read('study-os-theme','Midnight'));if(localStorage.getItem('study-os-tasks')===null)write('study-os-tasks',[{name:'Study Mathematics',done:false},{name:'Practice Python',done:false},{name:'Learn AI Fundamentals',done:false}]);setReady(true);},[]);
+ function navigate(p:string){if(p==='Flashcards')setContent(localStorage.getItem(activeDeck)||'');setPage(p);write('study-os-page',p);setMobile(false);window.scrollTo(0,0);}
+ function ask(q:string){setQuestion(q);navigate('AI Tutor');}
+ function openDeck(c:string){setContent(c);localStorage.setItem(activeDeck,c);navigate('Flashcards');}
+ function changeTheme(t:string){setTheme(t);write('study-os-theme',t);}
+ const studio=({'Diagrams':'diagram','Image Studio':'image','PDF Assistant':'pdf','Study Planner':'planner','Coding Coach':'coding'} as const)[page as 'Diagrams'|'Image Studio'|'PDF Assistant'|'Study Planner'|'Coding Coach'];
+ return <main className="os-shell" data-theme={theme}><aside className={`os-sidebar ${mobile?'open':''}`}><button className="os-brand" onClick={()=>navigate('Dashboard')}><span className="os-logo">S</span><span>STUDY OS<small>SKY WALKER · 2.1</small></span></button><nav>{groups.map(g=><div className="os-navgroup" key={g.title}><p>{g.title}</p>{g.items.map(([p,icon])=><button className={p===page?'active':''} onClick={()=>navigate(p)} key={p}><span>{icon}</span>{p}</button>)}</div>)}</nav><div className="os-sidebar-foot"><span className="os-dot"/> Local workspace</div></aside><div className="os-main"><header className="os-top"><div className="flex items-center gap-3"><button className="os-button md:hidden" onClick={()=>setMobile(!mobile)}>☰</button><span className="text-slate-400 text-sm">Workspace / <b className="text-white">{page}</b></span></div><button className="os-button text-sm" onClick={()=>navigate('Knowledge Base')}>⌕ Search</button></header><div className="os-content">{!ready?<div className="os-panel">Loading workspace…</div>:page==='Dashboard'?<Dashboard navigate={navigate}/>:page==='My Subjects'?<Subjects/>:page==='Tasks'?<Tasks/>:page==='Focus Room'?<FocusRoom/>:page==='Classroom AI'?<LectureAssistant onAsk={ask} onDeck={openDeck}/>:page==='AI Tutor'?<AITutor initialQuestion={question}/>:page==='My Notes'?<Notes onAskAI={ask} onGenerateFlashcards={openDeck}/>:page==='Flashcards'?<Flashcards key={content} initialContent={content}/>:page==='Graphs'?<GraphLab/>:page==='Quiz & Exam'?<QuizLab/>:page==='Analytics'?<Analytics/>:page==='Knowledge Base'?<Knowledge onAsk={ask} onDeck={openDeck}/>:page==='Settings'?<Settings theme={theme} setTheme={changeTheme}/>:studio?<AIStudio key={studio} kind={studio}/>:null}</div><footer className="os-footer">STUDY OS 2.1 · Personal learning workspace</footer></div></main>;
 }

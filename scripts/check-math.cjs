@@ -1,0 +1,10 @@
+const ts=require('typescript');
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const vm=require('node:vm');
+const source=ts.transpileModule(fs.readFileSync(path.join(__dirname,'../src/app/lib/math.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
+const sandbox={exports:{}};vm.runInNewContext(source,sandbox);const {compile}=sandbox.exports;
+for(const [s,x,y] of [['2*x+3',4,11],['-2^2',0,-4],['2^3^2',0,512],['2^-2',0,.25],['sin(pi/2)',0,1],['sqrt(x)',9,3],['1e-3+x',2,2.001],['y=x^2',-3,9],['ln(e)',0,1],['1/x',0,Infinity]])assert(Math.abs(compile(s)(x)-y)<1e-9||compile(s)(x)===y,s);
+for(const s of ['alert(1)','x;foo','2x','sin(','x+','x.constructor','2**3'])assert.throws(()=>compile(s),undefined,s);
+console.log('Graph parser: 17 checks passed');
