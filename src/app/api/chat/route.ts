@@ -1,4 +1,4 @@
-import { requireOwner } from '../../lib/auth-server';
+import { requireAIUser } from '../../lib/auth-server';
 
 import { NextResponse } from "next/server";
 
@@ -120,7 +120,7 @@ if (
 }
 
 export async function POST(request: Request) {
- const denied = await requireOwner(); if (denied) return denied;
+ const denied = await requireAIUser(); if (denied) return denied;
 
   try {
     const apiKey = process.env.GEMINI_API_KEY;

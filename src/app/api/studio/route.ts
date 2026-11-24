@@ -1,4 +1,4 @@
-import { requireOwner } from '../../lib/auth-server';
+import { requireAIUser } from '../../lib/auth-server';
 import { NextResponse } from 'next/server';
 const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.1-flash-lite'];
 const instructions: Record<string,string> = {
@@ -11,7 +11,7 @@ const instructions: Record<string,string> = {
 };
 type Part = {text?:string; thought?:boolean; inlineData?:{mimeType:string;data:string};inline_data?:{mime_type:string;data:string}};
 export async function POST(request: Request) {
- const denied = await requireOwner(); if (denied) return denied;
+ const denied = await requireAIUser(); if (denied) return denied;
 
  try {
   const key = process.env.GEMINI_API_KEY;
